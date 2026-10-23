@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="doc/banner.png" alt="ros2-bridger: a ROS 2 development machine bridged to a LimX robot network" width="100%">
+  <img src="doc/banner.png" alt="ros2-bridger: robot data flowing from a LimX robot to a ROS 2 view of it on a laptop" width="100%">
 </p>
 
 <p align="center">
@@ -52,7 +52,7 @@ packages in each build match them (3.8, 3.10, 3.12, 3.14).
 ## How it works
 
 <p align="center">
-  <img src="doc/bridge_en.png" alt="The mrosbridger node sits between the ROS 2 graph on the development machine and the robot's MROS network, bridging MROS to ROS 2 by default and ROS 2 to MROS on request" width="100%">
+  <img src="doc/bridge_en.png" alt="Your laptop running ROS 2 and ros2_bridger on the left, the LimX robot on the right: robot data flows MROS to ROS 2 by default, ROS 2 to MROS on request, over a wired or Wi-Fi link on the same subnet" width="100%">
 </p>
 
 ## Quick start

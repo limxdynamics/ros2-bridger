@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="doc/banner.png" alt="ros2-bridger：把 ROS 2 开发机桥接到 LimX 机器人网络" width="100%">
+  <img src="doc/banner.png" alt="ros2-bridger：机器人数据流向笔记本上的 ROS 2 视图" width="100%">
 </p>
 
 <p align="center">
@@ -47,7 +47,7 @@ Ubuntu 版本取各 ROS 2 发行版的 Tier 1 平台；各构建中的 Python �
 ## 工作原理
 
 <p align="center">
-  <img src="doc/bridge_zh.png" alt="mrosbridger 节点位于开发机的 ROS 2 网络与机器人的 MROS 网络之间，默认把 MROS 桥接到 ROS 2，按需把 ROS 2 桥接到 MROS" width="100%">
+  <img src="doc/bridge_zh.png" alt="左边是运行 ROS 2 与 ros2_bridger 的电脑，右边是 LimX 机器人：数据默认从 MROS 桥接到 ROS 2，按需从 ROS 2 桥接到 MROS，两者通过有线或无线接入同一网段" width="100%">
 </p>
 
 ## 快速开始
