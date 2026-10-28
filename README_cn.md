@@ -52,12 +52,16 @@ Ubuntu 版本取各 ROS 2 发行版的 Tier 1 平台；各构建中的 Python �
 
 ## 快速开始
 
-以接入机器人网络、装有 ROS 2 Humble 的 x86_64 机器为例。桥接程序用 Git LFS 存储，克隆前请先安装 `git-lfs`：
+以接入机器人网络、装有 ROS 2 Humble 的 x86_64 机器为例。
+
+`mrosbridger` 的二进制用 Git LFS 存储。克隆前请先安装 `git-lfs`：没有它克隆照样成功，
+但这些文件会停留在 134 字节的指针文件上，启动那一步会失败。
 
 ```bash
+sudo apt install git-lfs
 git clone https://github.com/limxdynamics/ros2-bridger.git
 cd ros2-bridger
-export MROS_IP_LIST=10.192.1.x
+export MROS_IP_LIST=10.192.1.2   # 机器人默认地址；需要改动时见第 2 步
 source /opt/ros/humble/setup.bash
 source amd64/humble/install/setup.bash
 ros2 launch mrosbridger mrosbridger.launch.py
@@ -91,15 +95,18 @@ ros2 launch mrosbridger mrosbridger.launch.py
 
 ### 2. 配置 ros2_bridger 连接参数
 
-- 设置 ros2_bridger 通信地址：
+- 设置桥接要连接到的机器人地址。快速开始用的是 `10.192.1.2`，即机器人使用默认网络设置时
+  的地址；如果上面 ping 通的是别的地址，请改成那个。
 
   ```bash
-  export MROS_IP_LIST=10.192.1.x
+  export MROS_IP_LIST=10.192.1.2
   ```
+
+  请在接下来执行启动命令的那个终端里设置，桥接程序启动时读取该变量。
 
 ### 3. 启动 ros2_bridger
 
-根据本地设备架构和 ROS 2 发行版选择对应命令。
+八套构建的运行命令完全相同，变的是那两个路径，取决于本机架构和你已安装的 ROS 2 发行版。
 
 <p align="center">
   <img src="doc/packages_zh.png" alt="每个 install 目录中的包：mrosbridger 桥接程序、LimX 接口包、会覆盖系统同名包的定制版 std_msgs 与 std_srvs，以及测试用动作" width="100%">
@@ -107,115 +114,26 @@ ros2 launch mrosbridger mrosbridger.launch.py
 
 > **注意：** 本仓库的 `install/` 目录中包含定制版的 `std_msgs` 与 `std_srvs`，source 之后会覆盖系统自带的同名包。建议在**单独的终端**中运行 ros2_bridger，不要在同一终端中编译或运行您自己的 ROS 2 工作空间。
 
-#### 3.1 x86_64 架构
+#### 3.1 先确定本机的两个值
 
-- ROS2 Foxy
+每套构建之间只有两个值不同，都能在[支持的平台](#支持的平台)里查到：
 
-  ```bash
-  # 加载 ROS 环境
-  source /opt/ros/foxy/setup.bash
+| 占位符 | 取值 | 怎么判断 |
+| --- | --- | --- |
+| `<arch>` | `amd64` 或 `aarch64` | `uname -m` 输出 `x86_64` 或 `aarch64`，只有 x86_64 的写法和目录名不同 |
+| `<distro>` | `foxy`、`humble`、`jazzy` 或 `lyrical` | 你在 `/opt/ros` 下已有的那个目录 |
 
-  # 加载 ros2_bridger 安装环境
-  source amd64/foxy/install/setup.bash
+```bash
+# <arch>、<distro> 取自上面的表；示例为 amd64 / humble
+source /opt/ros/<distro>/setup.bash
+source <arch>/<distro>/install/setup.bash
+ros2 launch mrosbridger mrosbridger.launch.py
+```
 
-  # 启动桥接节点
-  ros2 launch mrosbridger mrosbridger.launch.py
-  ```
+每个 install 目录里除了 `setup.bash`，也提供 `setup.sh` 与 `setup.zsh`，
+供不读取 bash 启动文件的 shell 使用。
 
-- ROS2 Humble
-
-  ```bash
-  # 加载 ROS 环境
-  source /opt/ros/humble/setup.bash
-
-  # 加载 ros2_bridger 安装环境
-  source amd64/humble/install/setup.bash
-
-  # 启动桥接节点
-  ros2 launch mrosbridger mrosbridger.launch.py
-  ```
-
-- ROS2 Jazzy
-
-  ```bash
-  # 加载 ROS 环境
-  source /opt/ros/jazzy/setup.bash
-
-  # 加载 ros2_bridger 安装环境
-  source amd64/jazzy/install/setup.bash
-
-  # 启动桥接节点
-  ros2 launch mrosbridger mrosbridger.launch.py
-  ```
-
-- ROS2 Lyrical
-
-  ```bash
-  # 加载 ROS 环境
-  source /opt/ros/lyrical/setup.bash
-
-  # 加载 ros2_bridger 安装环境
-  source amd64/lyrical/install/setup.bash
-
-  # 启动桥接节点
-  ros2 launch mrosbridger mrosbridger.launch.py
-  ```
-
-#### 3.2 aarch64 架构
-
-- ROS2 Foxy
-
-  ```bash
-  # 加载 ROS 环境
-  source /opt/ros/foxy/setup.bash
-
-  # 加载 ros2_bridger 安装环境
-  source aarch64/foxy/install/setup.bash
-
-  # 启动桥接节点
-  ros2 launch mrosbridger mrosbridger.launch.py
-  ```
-
-- ROS2 Humble
-
-  ```bash
-  # 加载 ROS 环境
-  source /opt/ros/humble/setup.bash
-
-  # 加载 ros2_bridger 安装环境
-  source aarch64/humble/install/setup.bash
-
-  # 启动桥接节点
-  ros2 launch mrosbridger mrosbridger.launch.py
-  ```
-
-- ROS2 Jazzy
-
-  ```bash
-  # 加载 ROS 环境
-  source /opt/ros/jazzy/setup.bash
-
-  # 加载 ros2_bridger 安装环境
-  source aarch64/jazzy/install/setup.bash
-
-  # 启动桥接节点
-  ros2 launch mrosbridger mrosbridger.launch.py
-  ```
-
-- ROS2 Lyrical
-
-  ```bash
-  # 加载 ROS 环境
-  source /opt/ros/lyrical/setup.bash
-
-  # 加载 ros2_bridger 安装环境
-  source aarch64/lyrical/install/setup.bash
-
-  # 启动桥接节点
-  ros2 launch mrosbridger mrosbridger.launch.py
-  ```
-
-#### 3.3 启动参数（可选）
+#### 3.2 启动参数（可选）
 
 可在启动命令后追加 `参数名:=值` 来调整桥接行为，例如：
 
@@ -252,5 +170,8 @@ ros2 launch mrosbridger mrosbridger.launch.py bridge_ros2mros:=true
 
 ## 许可证
 
-本仓库采用 Apache License 2.0，见 [`LICENSE`](LICENSE)。[`NOTICE`](NOTICE) 列出了随仓提供的各个包；
-每个包自身的许可证记录在其 `package.xml` 中。
+本仓库采用 Apache License 2.0，见 [`LICENSE`](LICENSE)；随仓提供的各包列在 [`NOTICE`](NOTICE) 中。
+
+这一条覆盖的是仓库本身，不是仓里的每一个文件。十一个包中有十个在各自的 `package.xml` 里
+声明 BSD（全部消息包，加上 `actionlib`），只有 `mrosbridger` 声明 Apache-2.0。每个包的
+条款见 `<arch>/<distro>/install/<包名>/share/<包名>/package.xml`。

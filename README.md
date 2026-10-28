@@ -58,13 +58,16 @@ packages in each build match them (3.8, 3.10, 3.12, 3.14).
 ## Quick start
 
 On an x86_64 machine with ROS 2 Humble, connected to the robot network.
-The bridge binaries are stored with Git LFS, so install `git-lfs` before
-cloning:
+
+The `mrosbridger` binaries are stored with Git LFS. Install `git-lfs` before
+cloning: without it the clone still succeeds, but those files stay 134-byte
+pointers and the launch step fails.
 
 ```bash
+sudo apt install git-lfs
 git clone https://github.com/limxdynamics/ros2-bridger.git
 cd ros2-bridger
-export MROS_IP_LIST=10.192.1.x
+export MROS_IP_LIST=10.192.1.2   # the robot's default address; step 2 covers changing it
 source /opt/ros/humble/setup.bash
 source amd64/humble/install/setup.bash
 ros2 launch mrosbridger mrosbridger.launch.py
@@ -99,15 +102,21 @@ distributions: pick the setup file from [Supported platforms](#supported-platfor
 
 ### 2. Configure ros2_bridger Connection Parameters
 
-- Set the ros2_bridger communication address:
+- Set the robot address the bridge connects to. The quick start above uses
+  `10.192.1.2`, which is the address a robot answers on with its default network
+  settings; if the `ping` above reached a different address, use that one.
 
   ```bash
-  export MROS_IP_LIST=10.192.1.x
+  export MROS_IP_LIST=10.192.1.2
   ```
+
+  Set it in the terminal that runs the launch command below; it is read when the
+  bridge starts.
 
 ### 3. Launch ros2_bridger
 
-Select the corresponding commands based on the local device architecture and ROS 2 distribution.
+All eight builds run the same three commands. What changes is the two paths, which follow
+this machine's architecture and the ROS 2 distribution you already have.
 
 <p align="center">
   <img src="doc/packages_en.png" alt="Packages in each install directory: the mrosbridger bridge, LimX interface packages, customised std_msgs and std_srvs that override the system packages, and test actions" width="100%">
@@ -115,115 +124,27 @@ Select the corresponding commands based on the local device architecture and ROS
 
 > **Note:** The `install/` directories in this repository contain customized `std_msgs` and `std_srvs` packages that override the system packages of the same name once sourced. Run ros2_bridger in a **dedicated terminal**, and do not build or run your own ROS 2 workspace in the same terminal.
 
-#### 3.1 x86_64 Architecture
+#### 3.1 Pick the Two Values for This Machine
 
-- ROS2 Foxy
+Two values change between builds, and both are listed in
+[Supported platforms](#supported-platforms):
 
-  ```bash
-  # Load ROS environment
-  source /opt/ros/foxy/setup.bash
+| Placeholder | Value | How to tell |
+| --- | --- | --- |
+| `<arch>` | `amd64` or `aarch64` | `uname -m` prints `x86_64` or `aarch64`; only the x86_64 spelling differs from the directory name |
+| `<distro>` | `foxy`, `humble`, `jazzy` or `lyrical` | the directory you already have under `/opt/ros` |
 
-  # Load ros2_bridger installation environment
-  source amd64/foxy/install/setup.bash
+```bash
+# <arch> and <distro> from the table above; amd64 / humble in this example
+source /opt/ros/<distro>/setup.bash
+source <arch>/<distro>/install/setup.bash
+ros2 launch mrosbridger mrosbridger.launch.py
+```
 
-  # Launch the bridge node
-  ros2 launch mrosbridger mrosbridger.launch.py
-  ```
+Every install directory also ships `setup.sh` and `setup.zsh` next to
+`setup.bash`, for shells that do not read bash startup files.
 
-- ROS2 Humble
-
-  ```bash
-  # Load ROS environment
-  source /opt/ros/humble/setup.bash
-
-  # Load ros2_bridger installation environment
-  source amd64/humble/install/setup.bash
-
-  # Launch the bridge node
-  ros2 launch mrosbridger mrosbridger.launch.py
-  ```
-
-- ROS2 Jazzy
-
-  ```bash
-  # Load ROS environment
-  source /opt/ros/jazzy/setup.bash
-
-  # Load ros2_bridger installation environment
-  source amd64/jazzy/install/setup.bash
-
-  # Launch the bridge node
-  ros2 launch mrosbridger mrosbridger.launch.py
-  ```
-
-- ROS2 Lyrical
-
-  ```bash
-  # Load ROS environment
-  source /opt/ros/lyrical/setup.bash
-
-  # Load ros2_bridger installation environment
-  source amd64/lyrical/install/setup.bash
-
-  # Launch the bridge node
-  ros2 launch mrosbridger mrosbridger.launch.py
-  ```
-
-#### 3.2 aarch64 Architecture
-
-- ROS2 Foxy
-
-  ```bash
-  # Load ROS environment
-  source /opt/ros/foxy/setup.bash
-
-  # Load ros2_bridger installation environment
-  source aarch64/foxy/install/setup.bash
-
-  # Launch the bridge node
-  ros2 launch mrosbridger mrosbridger.launch.py
-  ```
-
-- ROS2 Humble
-
-  ```bash
-  # Load ROS environment
-  source /opt/ros/humble/setup.bash
-
-  # Load ros2_bridger installation environment
-  source aarch64/humble/install/setup.bash
-
-  # Launch the bridge node
-  ros2 launch mrosbridger mrosbridger.launch.py
-  ```
-
-- ROS2 Jazzy
-
-  ```bash
-  # Load ROS environment
-  source /opt/ros/jazzy/setup.bash
-
-  # Load ros2_bridger installation environment
-  source aarch64/jazzy/install/setup.bash
-
-  # Launch the bridge node
-  ros2 launch mrosbridger mrosbridger.launch.py
-  ```
-
-- ROS2 Lyrical
-
-  ```bash
-  # Load ROS environment
-  source /opt/ros/lyrical/setup.bash
-
-  # Load ros2_bridger installation environment
-  source aarch64/lyrical/install/setup.bash
-
-  # Launch the bridge node
-  ros2 launch mrosbridger mrosbridger.launch.py
-  ```
-
-#### 3.3 Launch Arguments (Optional)
+#### 3.2 Launch Arguments (Optional)
 
 Append `name:=value` to the launch command to adjust bridging behavior, for example:
 
@@ -260,6 +181,10 @@ ros2 launch mrosbridger mrosbridger.launch.py bridge_ros2mros:=true
 
 ## License
 
-The repository is licensed under the Apache License 2.0; see [`LICENSE`](LICENSE).
-[`NOTICE`](NOTICE) lists the shipped packages; each package's own license is
-recorded in its `package.xml`.
+The repository is licensed under the Apache License 2.0; see [`LICENSE`](LICENSE),
+and [`NOTICE`](NOTICE) for the list of shipped packages.
+
+That covers the repository, not every file in it. Ten of the eleven packages
+declare BSD in their own `package.xml` (all the message packages, plus
+`actionlib`); only `mrosbridger` declares Apache-2.0. Each package's terms are at
+`<arch>/<distro>/install/<package>/share/<package>/package.xml`.
